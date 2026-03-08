@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#020B18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FX APEX">
+<link rel="manifest" href="manifest.json">
+<title>FX APEX Ultra v5 — Real-Time ICT/SMC Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="splash">
+  <div class="sp-ring"><div class="sp-hex">FX</div></div>
+  <div class="sp-title">FX APEX ULTRA v5</div>
+  <div class="sp-badge">⚡ REAL-TIME · ICT/SMC · PAPER TRADING · OANDA</div>
+  <div class="sp-bar"><div class="sp-fill" id="spFill" style="width:0%"></div></div>
+  <div class="sp-msg" id="spMsg">Initializing...</div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<div class="install-banner" id="installBanner">
+  <div class="banner-row">
+    <div class="b-icon">📲</div>
+    <div class="b-text"><div class="b-title">INSTALL FX APEX ULTRA</div><div class="b-sub">Native app · offline mode · push alerts</div></div>
+    <div class="b-btns">
+      <button class="bb p" onclick="doInstall()">Install</button>
+      <button class="bb g" onclick="hideBanner('installBanner')">✕</button>
+    </div>
+  </div>
+  <div class="ios-note" id="iosNote">📱 iOS: Tap Share ↑ → "Add to Home Screen" → Add</div>
+</div>
+
+<div class="chrome-banner" id="chromeBanner" style="display:none">
+  <div class="banner-row">
+    <div class="b-icon">🌐</div>
+    <div class="b-text"><div class="b-title" style="color:#64B5F6">CHROME DETECTED</div><div class="b-sub">Enable push alerts for real-time signal delivery</div></div>
+    <div class="b-btns">
+      <button class="bb c" onclick="requestPush()">Enable Alerts</button>
+      <button class="bb g" onclick="hideBanner('chromeBanner')">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <div class="sb-l">
+    <div class="sb-time" id="sbTime">00:00 UTC</div>
+    <div class="sb-sess" id="sbSess">LOADING</div>
+    <div class="feed-badge sim" id="feedBadge">SIM</div>
+  </div>
+  <div class="sb-r">
+    <div class="feed-dot sim" id="feedDot"></div>
+    <div class="led" id="botLed"></div>
+    <div class="sb-txt" id="botTxt">OFFLINE</div>
+  </div>
+</div>
+
+<!-- TOP NAV -->
+<div class="topnav">
+  <div class="nb">
+    <div class="nhex">FX</div>
+    <div><div class="n-name">FX APEX ULTRA</div><div class="n-sub">v5 · REAL-TIME · ICT/SMC</div></div>
+  </div>
+  <div class="nr">
+    <button class="tv-btn" id="tvSyncBtn" onclick="syncTV()"><div class="tv-dot-sm"></div>📊 TV</button>
+    <div class="bell-btn" onclick="showScreen('notif')"><span>🔔</span><div class="bdg" id="alertBdg"></div></div>
+    <button class="start-btn" id="startBtn" onclick="toggleBot()">▶ START</button>
+  </div>
+</div>
+
+<!-- SCREENS -->
+
+<!-- HOME -->
+<div class="screen active" id="scr-home">
+  <div class="sa">
+    <div class="sh"><div class="sh-t">Sessions</div><div class="chip g" id="sessCnt">0 Active</div></div>
+    <div class="sess-row">
+      <div class="sess" id="sTok"><div class="sess-fl">🇯🇵</div><div class="sess-nm">Tokyo</div><div class="sess-d"></div></div>
+      <div class="sess" id="sLon"><div class="sess-fl">🇬🇧</div><div class="sess-nm">London</div><div class="sess-d"></div></div>
+      <div class="sess" id="sNY"><div class="sess-fl">🇺🇸</div><div class="sess-nm">N.York</div><div class="sess-d"></div></div>
+      <div class="sess" id="sOv"><div class="sess-fl">⚡</div><div class="sess-nm">Overlap</div><div class="sess-d"></div></div>
+    </div>
+    <div class="hero-wrap">
+      <div class="hw-top">
+        <div>
+          <div style="display:flex;align-items:center;gap:7px">
+            <div class="hw-pair" id="hwPair">GBPUSD</div>
+            <div class="hw-src" id="hwSrc">◌ SIM</div>
+          </div>
+          <div class="hw-price" id="hwPrice">1.27340</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="hw-chg" id="hwChg" style="color:var(--grn)">+0.00%</div>
+            <div style="font-family:var(--fm);font-size:9px;color:var(--mt)" id="hwSpread">Spread: 0.0001</div>
+          </div>
+        </div>
+        <div class="hw-sig BUY" id="hwSig">BUY</div>
+      </div>
+      <canvas class="chart-c" id="heroC" height="130"></canvas>
+      <div class="hw-tf">
+        <button class="tf active" onclick="setTF(this,'M5')">M5</button>
+        <button class="tf" onclick="setTF(this,'M15')">M15</button>
+        <button class="tf" onclick="setTF(this,'H1')">H1</button>
+        <button class="tf" onclick="setTF(this,'H4')">H4</button>
+        <button class="tf" onclick="syncTV()">📊 TV</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="sv g" id="stWR">85%</div><div class="sl">Win Rate</div></div>
+      <div class="stat"><div class="sv" id="stSig">0</div><div class="sl">Signals</div></div>
+      <div class="stat"><div class="sv" id="stScan">0</div><div class="sl">Scanned</div></div>
+      <div class="stat"><div class="sv" id="stRR">—</div><div class="sl">Avg R:R</div></div>
+    </div>
+    <div class="sh"><div class="sh-t">28 Pairs</div><div class="chip g">SCANNING</div></div>
+    <div class="pairs-h" id="pairsH"></div>
+    <div class="ticker"><div class="ticker-in" id="tickerEl"></div></div>
+    <div class="sh"><div class="sh-t">Market News</div><div class="chip" onclick="showScreen('news')" style="cursor:pointer">All →</div></div>
+    <div id="newsPrev"></div>
+    <div style="height:10px"></div>
+  </div>
+</div>
+
+<!-- DATA FEED -->
+<div class="screen" id="scr-datafeed">
+  <div class="sa">
+    <div class="sh"><div class="sh-t">Live Price Feed</div><div class="feed-badge sim" id="feedBadge2">SIM</div></div>
+    <div id="feedConfigPanel"></div>
+    <div style="height:10px"></div>
+  </div>
+</div>
+
+<!-- SIGNALS -->
+<div class="screen" id="scr-signals">
+  <div class="sa">
+    <div class="sh"><div class="sh-t">ICT/SMC Signals</div><div class="chip g" id="sigCount">0 Live</div></div>
+    <div class="cdown-card">
+      <div><div class="cd-l">⏱ NEXT CONFIRMATION</div><div class="cd-s" id="cdMsg">Waiting...</div></div>
+      <div class="cd-v" id="cdVal">--:--</div>
+    </div>
+    <div id="sigCards"></div>
+    <div style="height:10px"></div>
+  </div>
+</div>
+
+<!-- PAPER TRADING -->
+<div class="screen" id="scr-paper">
+  <div class="sa">
+    <div class="sh">
+      <div class="sh-t">Paper Trading</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <div class="toggle ${G&&G.paper&&G.paper.enabled?'on':''}" id="paperToggle" onclick="togglePaper()"></div>
+        <div style="font-size:9px;color:var(--mt);font-family:var(--fd)" id="paperToggleLbl">OFF</div>
+      </div>
+    </div>
+    <div class="paper-stats" id="paperStats"></div>
+    <div class="sh"><div class="sh-t">Open Positions</div><div class="chip g" id="paperOpenCount">0</div></div>
+    <div id="paperOpenPos"></div>
+    <div class="sh">
+      <div class="sh-t">Trade History</div>
+      <div style="display:flex;gap:6px">
+        <div class="chip a" id="paperWins">0W</div>
+        <div class="chip r" id="paperLosses">0L</div>
+        <button class="paper-reset-btn" onclick="Paper.reset()">Reset</button>
+      </div>
+    </div>
+    <div id="paperHistory"></div>
+    <div class="sh"><div class="sh-t">Risk Settings</div></div>
+    <div class="paper-settings" id="paperSettings"></div>
+    <div style="height:10px"></div>
+  </div>
+</div>
+
+<!-- BROKER -->
+<div class="screen" id="scr-broker">
+  <div class="sa">
+    <div class="sh"><div class="sh-t">OANDA Broker (Read-Only)</div><div class="chip b" id="brokerStatus">OFFLINE</div></div>
+    <div id="brokerPanel"></div>
+    <div class="sh"><div class="sh-t">Open Positions</div></div>
+    <div id="brokerPositions"></div>
+    <div style="height:10px"></div>
+  </div>
+</div>
+
+<!-- TV SYNC -->
+<div class="screen" id="scr-tv">
+  <div class="sa">
+    <div class="sh"><div class="sh-t">TradingView Sync</div><div class="chip b" id="tvStatus">OFFLINE</div></div>
+    <div class="tv-panel">
+      <div class="tv-ph">
+        <div class="tv-ph-l"><span style="font-size:20px">📊</span>
+          <div><div class="tv-ph-title">TRADINGVIEW LIVE CHART</div><div class="tv-ph-sub">One-click sync with real-time signals</div></div>
+        </div>
+        <button class="tv-sync-big" id="tvSyncBig" onclick="syncTV()">⚡ SYNC</button>
+      </div>
+      <div class="tv-pairs-row" id="tvPairsRow"></div>
+      <div class="tv-tfs">
+        <button class="tvtf active" onclick="changeTVTF(this,'1')">M1</button>
+        <button class="tvtf" onclick="changeTVTF(this,'5')">M5</button>
+        <button class="tvtf" onclick="changeTVTF(this,'15')">M15</button>
+        <button class="tvtf" onclick="changeTVTF(this,'60')">H1</button>
+        <button class="tvtf" onclick="changeTVTF(this,'240')">H4</button>
+        <button class="tvtf" onclick="changeTVTF(this,'D')">D</button>
+      </div>
+      <div class="tv-frame-wrap">
+        <div class="tv-overlay" id="tvOverlay" onclick="openTVFrame()">
+          <div style="font-size:42px">📊</div>
+          <div class="tv-ov-title">TAP TO LOAD CHART</div>
+          <div class="tv-ov-sub">Real-time TradingView chart for selected pair</div>
+          <button class="tv-ov-btn">⚡ OPEN LIVE CHART</button>
+        </div>
+        <iframe id="tvIframe" src="" allow="fullscreen" style="width:100%;height:320px;border:none;display:none"></iframe>
+      </div>
+      <div class="tv-actions">
+        <a class="tv-action-btn open" href="https://www.tradingview.com/chart/" target="_blank" rel="noopener">📊 OPEN IN NEW TAB</a>
+        <button class="tv-action-btn pine" onclick="copyPine()">📋 COPY PINE SCRIPT SIGNAL</button>
+      </div>
+    </div>
+    <div style="height:10px"></div>
+  </div>
+</div>
+
+<!-- ICT/SMC -->
+<div class="screen" id="scr-smc">
+  <div class="sa">
+    <div class="sh"><div class="sh-t">ICT/SMC Strategy Engine</div><div class="chip p">LIVE</div></div>
+    <div class="smc-grid">
+      <div class="smc-card ms" onclick="smcDetail('ms')"><div class="smc-ic">📐</div><div class="smc-nm">MARKET STRUCTURE</div><div class="smc-desc">BOS, CHoCH, HH/HL/LH/LL</div><div class="smc-pill ms">TRACKING</div></div>
+      <div class="smc-card ob" onclick="smcDetail('ob')"><div class="smc-ic">🟧</div><div class="smc-nm">ORDER BLOCK</div><div class="smc-desc">Bull/bear OBs, mitigation</div><div class="smc-pill ob">SCANNING</div></div>
+      <div class="smc-card liq" onclick="smcDetail('liq')"><div class="smc-ic">💧</div><div class="smc-nm">LIQUIDITY</div><div class="smc-desc">BSL/SSL sweeps, stop hunts</div><div class="smc-pill liq">DETECTED</div></div>
+      <div class="smc-card of" onclick="smcDetail('of')"><div class="smc-ic">🌊</div><div class="smc-nm">ORDER FLOW</div><div class="smc-desc">Delta, FVG, displacement</div><div class="smc-pill of">BULLISH</div></div>
+    </div>
+    <div class="sh"><div class="sh-t">Pair Analysis</div><div class="chip p" id="smcPairChip">GBPUSD</div></div>
+    <div class="smc-ps-row" id="smcPsRow"></div>
+    <div class="smc-chart-wrap">
+      <div class="smc-ch-top">
+        <div class="smc-ch-pair" id="smcChPair">GBPUSD</div>
+        <div class="smc-ch-r">
+          <button class="zone-toggle on" id="zoneToggle" onclick="toggleZones()">Zones ON</button>
+          <div class="chip p" id="smcBiasChip">BULL</div>
+        </div>
+      </div>
+      <canvas class="chart-c" id="smcC" height="210"></canvas>
+      <div class="smc-legend">
+        <div class="smc-leg"><div class="smc-dot" style="background:#FFB300"></div><div class="smc-leg-l">OB</div></div>
+        <div class="smc-leg"><div class="smc-dot" style="background:#B04BFF"></div><div class="smc-leg-l">Liq</div></div>
+        <div class="smc-leg"><div class="smc-dot" style="background:#FF4D8D"></div><div class="smc-leg-l">FVG</div></div>
+        <div class="smc-leg"><div class="smc-dot" style="background:#00E5FF"></div><div class="smc-leg-l">BOS</div></div>
+      </div>
+    </div>
+    <div class="bias-box">
+      <div class="bb-title">📊 MULTI-TIMEFRAME BIAS</div>
+      <div class="bb-row"><div class="bb-lbl">H4</div><div class="bb-bar"><div class="bb-fill" id="bfH4" style="width:70%;background:var(--grn)"></div></div><div class="bb-val" id="bvH4" style="color:var(--grn)">BULL 70%</div></div>
+      <div class="bb-row"><div class="bb-lbl">H1</div><div class="bb-bar"><div class="bb-fill" id="bfH1" style="width:60%;background:var(--grn)"></div></div><div class="bb-val" id="bvH1" style="color:var(--grn)">BULL 60%</div></div>
+      <div class="bb-row"><div class="bb-lbl">M15</div><div class="bb-bar"><div class="bb-fill" id="bfM15" style="width:45%;background:var(--amb)"></div></div><div class="bb-val" id="bvM15" style="color:var(--amb)">NEUT 45%</div></div>
+    </div>
+    <div class="smc-analysis-grid" id="smcAnalGrid"></div>
+    <div style="height:10px"></div>
+  </div>
+</div>
+
+<!-- NEWS -->
+<div class="screen" id="scr-news">
+  <div class="nf-row">
+    <div class="nfb on" onclick="filterNews(this,'all')">All</div>
+    <div class="nfb" onclick="filterNews(this,'USD')">🇺🇸 USD</div>
+    <div class="nfb" onclick="filterNews(this,'GBP')">🇬🇧 GBP</div>
+    <div class="nfb" onclick="filterNews(this,'JPY')">🇯🇵 JPY</div>
+    <div class="nfb" onclick="filterNews(this,'EUR')">🇪🇺 EUR</div>
+    <div class="nfb" onclick="filterNews(this,'HIGH')">🔴 High</div>
+  </div>
+  <div class="sa"><div id="newsCards"></div><div style="height:10px"></div></div>
+</div>
+
+<!-- NOTIFICATIONS/ALERTS -->
+<div class="screen" id="scr-notif">
+  <div class="sa">
+    <div class="sh"><div class="sh-t">Alert Delivery</div><div class="chip g">MULTI-CHANNEL</div></div>
+    <div class="notif-card">
+      <div class="nc-hdr"><div class="nc-hdr-title">🚨 SIGNAL ALERT SETUP</div><div class="nc-hdr-sub">Signals auto-deliver via push + webhook. Works with Discord, Slack, email services, Make.com, Zapier, n8n.</div></div>
+      <div class="nc-body">
+        <div class="nf-fld"><div class="nf-lbl">📧 Email Address</div><input class="nf-inp" id="nEmail" type="email" placeholder="your@email.com"></div>
+        <div class="nf-fld"><div class="nf-lbl">🔗 Webhook URL</div><input class="nf-inp" id="nWebhook" type="url" placeholder="https://discord.com/api/webhooks/... or Make.com/Zapier URL"></div>
+        <div class="nf-fld">
+          <div class="nf-lbl">📊 Min Confidence Filter</div>
+          <select class="nf-inp" id="nMinConf">
+            <option value="60">60% — All signals</option>
+            <option value="70" selected>70% — Medium+ quality</option>
+            <option value="80">80% — High quality only</option>
+            <option value="90">90% — Premium signals only</option>
+          </select>
+        </div>
+        <div class="nr-row"><div><div class="nr-nm">Push Notifications</div><div class="nr-sub">Chrome / Android native push</div></div><div class="toggle on" id="tgPush" onclick="this.classList.toggle('on')"></div></div>
+        <div class="nr-row"><div><div class="nr-nm">10-Min Pre-Alert</div><div class="nr-sub">Warning before candle close</div></div><div class="toggle on" id="tgPre" onclick="this.classList.toggle('on')"></div></div>
+        <div class="nr-row"><div><div class="nr-nm">Kill Zone Alerts</div><div class="nr-sub">London, NY, Asia session opens</div></div><div class="toggle on" id="tgKZ" onclick="this.classList.toggle('on')"></div></div>
+        <div class="nr-row"><div><div class="nr-nm">Auto Paper Trade</div><div class="nr-sub">Auto-open paper position on 75%+ signals</div></div><div class="toggle" id="tgAutoPaper" onclick="this.classList.toggle('on')"></div></div>
+        <button class="save-btn" onclick="saveNotifs()">✓ SAVE & ACTIVATE</button>
+        <button class="push-btn" onclick="requestPush()">🔔 ENABLE PUSH NOTIFICATIONS</button>
+        <div class="webhook-note">
+          <div style="font-family:var(--fd);font-size:8px;color:var(--cyan);letter-spacing:1px;margin-bottom:5px">WEBHOOK GUIDE</div>
+          <div style="font-size:10px;color:var(--mt);line-height:1.7">
+            • <strong style="color:var(--tx)">Discord:</strong> Server Settings → Integrations → Webhooks → Copy URL<br>
+            • <strong style="color:var(--tx)">Slack:</strong> apps.slack.com/apps → Incoming Webhooks → Add<br>
+            • <strong style="color:var(--tx)">Email:</strong> Use Make.com → Watch Webhook → Send Email<br>
+            • <strong style="color:var(--tx)">Custom:</strong> Any URL that accepts POST JSON
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sh"><div class="sh-t">Alert History</div></div>
+    <div id="alertHistoryList"></div>
+    <div style="height:10px"></div>
+  </div>
+</div>
+
+<!-- AI CHAT -->
+<div class="screen" id="scr-ai">
+  <div class="ai-prompts">
+    <div class="ap" onclick="aiQ('Analyze GBP/USD market structure and order blocks now')">📐 GBP/USD SMC</div>
+    <div class="ap" onclick="aiQ('Find liquidity sweep setups in USD pairs today')">💧 USD Liquidity</div>
+    <div class="ap" onclick="aiQ('Best kill zone setups for London session right now')">🇬🇧 London KZ</div>
+    <div class="ap" onclick="aiQ('USD/JPY order flow and FVG analysis')">🌊 JPY Flow</div>
+    <div class="ap" onclick="aiQ('What are current market conditions for gold XAU/USD')">🥇 Gold</div>
+    <div class="ap" onclick="aiQ('Explain how to combine OB + FVG + Kill Zone for a trade entry')">📚 OB+FVG+KZ</div>
+  </div>
+  <div class="ai-msgs" id="aiChat"></div>
+  <div class="ai-inp-row">
+    <input class="ai-inp" id="aiInp" placeholder="Ask about ICT/SMC, live prices, paper trades...">
+    <button class="ai-send" onclick="sendAI()">➤</button>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="screen" id="scr-settings">
+  <div class="sa">
+    <div class="ss-sec">
+      <div class="ss-lbl">Strategy Engine</div>
+      <div class="ss-grp">
+        <div class="ss-row" onclick="togSet('ms')"><div class="ss-ic">📐</div><div class="ss-info"><div class="ss-nm">Market Structure (BOS/CHoCH)</div><div class="ss-sub">Track breaks of structure and character changes</div></div><div class="toggle on" id="tog-ms"></div></div>
+        <div class="ss-row" onclick="togSet('ob')"><div class="ss-ic">🟧</div><div class="ss-info"><div class="ss-nm">Order Block Detection</div><div class="ss-sub">Bullish/bearish OBs and breaker blocks</div></div><div class="toggle on" id="tog-ob"></div></div>
+        <div class="ss-row" onclick="togSet('liq')"><div class="ss-ic">💧</div><div class="ss-info"><div class="ss-nm">Liquidity Analysis</div><div class="ss-sub">BSL/SSL pools, stop hunts, sweeps</div></div><div class="toggle on" id="tog-liq"></div></div>
+        <div class="ss-row" onclick="togSet('of')"><div class="ss-ic">🌊</div><div class="ss-info"><div class="ss-nm">Order Flow / FVG</div><div class="ss-sub">Fair value gaps, displacement, delta</div></div><div class="toggle on" id="tog-of"></div></div>
+        <div class="ss-row" onclick="togSet('kz')"><div class="ss-ic">⏰</div><div class="ss-info"><div class="ss-nm">ICT Kill Zone Filter</div><div class="ss-sub">London / NY / Asia opens only</div></div><div class="toggle on" id="tog-kz"></div></div>
+      </div>
+    </div>
+    <div class="ss-sec">
+      <div class="ss-lbl">Integrations</div>
+      <div class="ss-grp">
+        <div class="ss-row" onclick="showScreen('datafeed')"><div class="ss-ic">📡</div><div class="ss-info"><div class="ss-nm">Live Price Feed</div><div class="ss-sub">Twelve Data WebSocket configuration</div></div><div class="ss-arr">›</div></div>
+        <div class="ss-row" onclick="showScreen('broker')"><div class="ss-ic">🏦</div><div class="ss-info"><div class="ss-nm">OANDA Broker (Read-Only)</div><div class="ss-sub">View balance, positions, P&L</div></div><div class="ss-arr">›</div></div>
+        <div class="ss-row" onclick="showScreen('paper')"><div class="ss-ic">📄</div><div class="ss-info"><div class="ss-nm">Paper Trading Engine</div><div class="ss-sub">Simulated execution vs real prices</div></div><div class="ss-arr">›</div></div>
+        <div class="ss-row" onclick="syncTV()"><div class="ss-ic">📊</div><div class="ss-info"><div class="ss-nm">TradingView Sync</div><div class="ss-sub">One-click live chart sync</div></div><div class="ss-arr">›</div></div>
+      </div>
+    </div>
+    <div class="ss-sec">
+      <div class="ss-lbl">App</div>
+      <div class="ss-grp">
+        <div class="ss-row" onclick="togSet('vibrate')"><div class="ss-ic">📳</div><div class="ss-info"><div class="ss-nm">Haptic Vibration</div><div class="ss-sub">Vibrate on new signal</div></div><div class="toggle on" id="tog-vibrate"></div></div>
+        <div class="ss-row" onclick="doInstall()"><div class="ss-ic">📲</div><div class="ss-info"><div class="ss-nm">Install App (PWA)</div><div class="ss-sub">Add to home screen</div></div><div class="ss-arr">›</div></div>
+        <div class="ss-row"><div class="ss-ic">⚡</div><div class="ss-info"><div class="ss-nm">FX APEX Ultra v5</div><div class="ss-sub">Real-Time · ICT/SMC · Paper · OANDA · 28 Pairs</div></div></div>
+      </div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="botnav">
+  <div class="bni active" onclick="showScreen('home')" id="bn-home"><div class="bi">📊</div><div class="bl">Markets</div></div>
+  <div class="bni" onclick="showScreen('datafeed')" id="bn-datafeed"><div class="bi">📡</div><div class="bl">Feed</div></div>
+  <div class="bni" onclick="showScreen('signals')" id="bn-signals"><div class="bi">⚡</div><div class="bl">Signals</div></div>
+  <div class="bni" onclick="showScreen('paper')" id="bn-paper"><div class="bi">📄</div><div class="bl">Paper</div></div>
+  <div class="bni" onclick="showScreen('broker')" id="bn-broker"><div class="bi">🏦</div><div class="bl">Broker</div></div>
+  <div class="bni" onclick="showScreen('smc')" id="bn-smc"><div class="bi">🧬</div><div class="bl">ICT/SMC</div></div>
+  <div class="bni" onclick="showScreen('ai')" id="bn-ai"><div class="bi">🧠</div><div class="bl">AI</div></div>
+  <div class="bni" onclick="showScreen('settings')" id="bn-settings"><div class="bi">⚙️</div><div class="bl">Settings</div></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
